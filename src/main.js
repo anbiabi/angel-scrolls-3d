@@ -18,6 +18,7 @@ import {
   pushRunToSheet,
   recordPlayerRun,
   requestEmailVerificationCode,
+  setLastPlayerName,
   setRegisteredEmail,
   setSavedLanguage,
   setSheetUrl,
@@ -220,6 +221,7 @@ function renderEmailPlayersPreview(email) {
 }
 
 let awaitingCodeForEmail = '';
+let pendingRunForEmail = null;
 
 function resetEmailModalState(emailValue = '') {
   awaitingCodeForEmail = '';
@@ -232,9 +234,19 @@ function resetEmailModalState(emailValue = '') {
   emailContinueBtn.disabled = false;
 }
 
-function proceedAfterEmailVerified(email) {
+async function proceedAfterEmailVerified(email) {
   activeEmail = email;
   setRegisteredEmail(email);
+
+  if (pendingRunForEmail && pendingRunForEmail.playerName) {
+    const boundRun = { ...pendingRunForEmail, email: activeEmail };
+    const res = recordPlayerRun(boundRun);
+    if (!res.error) {
+      await pushRunToSheet(boundRun);
+    }
+    pendingRunForEmail = null;
+  }
+
   emailOverlay.classList.add('hidden');
 
   if (pendingEmailAction === 'leaderboard') {
@@ -268,7 +280,15 @@ async function openLeaderboardModal() {
 }
 
 function startGame() {
-  const candidateName = normalizePlayerName(playerNameInput.value);
+  const rawName = playerNameInput.value.trim().replace(/\s+/g, ' ');
+  if (!rawName) {
+    startError.textContent = 'Please enter your player name before starting.';
+    startError.classList.remove('hidden');
+    playerNameInput.focus();
+    return;
+  }
+
+  const candidateName = normalizePlayerName(rawName);
   if (activeEmail && isValidEmail(activeEmail)) {
     const check = canUsePlayerUnderEmail(activeEmail, candidateName);
     if (!check.allowed) {
@@ -280,6 +300,7 @@ function startGame() {
   startError.classList.add('hidden');
 
   activePlayerName = candidateName;
+  setLastPlayerName(activePlayerName);
   playerNameInput.value = activePlayerName;
   hudPlayer.textContent = activePlayerName;
 
@@ -306,8 +327,10 @@ async function handleRunFinished(isVictory) {
   };
 
   const result = recordPlayerRun(payload);
-  if (activeEmail) {
+  if (activeEmail && isEmailVerified(activeEmail)) {
     pushRunToSheet(payload).catch(() => {});
+  } else {
+    pendingRunForEmail = payload;
   }
 
   endTitle.textContent = isVictory
