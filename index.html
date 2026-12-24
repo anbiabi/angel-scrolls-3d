@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#0f1730" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+  <title>Angel Scrolls 3D — 66 Books of the Bible</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div id="canvas-container"></div>
+
+  <!-- Top HUD -->
+  <header class="hud">
+    <div class="hud-group">
+      <div class="hud-card">
+        <span class="hud-label">Pilgrim</span>
+        <span id="hud-player" class="hud-value">—</span>
+      </div>
+      <div class="hud-card">
+        <span class="hud-label">Score</span>
+        <span id="hud-score" class="hud-value gold">0</span>
+      </div>
+      <div class="hud-card">
+        <span class="hud-label">Books</span>
+        <span id="hud-progress" class="hud-value">0 / 66</span>
+      </div>
+    </div>
+
+    <div class="hud-center">
+      <div class="hud-card target-card">
+        <span class="hud-label">Gather Next</span>
+        <span id="hud-book-prompt" class="hud-value">Book #1 (Law)</span>
+      </div>
+      <div class="timer-wrap">
+        <span id="hud-timer" class="timer-text">30.0s</span>
+        <div class="timer-bar">
+          <div id="timer-bar-fill" class="timer-bar-fill"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="hud-actions">
+      <select id="language-select" class="pill-btn" aria-label="Bible Book Language">
+        <option value="en">🌐 English</option>
+        <option value="ko">🌐 한국어</option>
+        <option value="fr">🌐 Français</option>
+        <option value="zh">🌐 中文</option>
+        <option value="es">🌐 Español</option>
+      </select>
+      <button id="guide-toggle" class="pill-btn" title="Toggle next book name hint">📖 Guided: OFF</button>
+      <button id="mute-btn" class="pill-btn">🔊 Sound</button>
+    </div>
+  </header>
+
+  <div id="milestone-banner" class="milestone-banner"></div>
+
+  <!-- Mobile D-pad -->
+  <div class="dpad" aria-label="Directional controls">
+    <button class="dpad-btn up" data-dir="UP">▲</button>
+    <button class="dpad-btn left" data-dir="LEFT">◀</button>
+    <button class="dpad-btn right" data-dir="RIGHT">▶</button>
+    <button class="dpad-btn down" data-dir="DOWN">▼</button>
+  </div>
+
+  <!-- Start Screen -->
+  <section id="start-overlay" class="overlay">
+    <div class="modal">
+      <div class="angel-emblem">🕊️</div>
+      <h1>Angel Scrolls 3D</h1>
+      <p class="subtitle">
+        Guide the angel and gather all <strong>66 Books of the Bible</strong> in order,
+        from <strong>Genesis</strong> to <strong>Revelation</strong>.
+      </p>
+      <ul class="rules-list">
+        <li>⏱️ <strong>30.0 seconds</strong> to gather each next book — or the flight resets.</li>
+        <li>📜 Only the <strong>next 3 books</strong> appear on the board; eating the wrong order ends the run.</li>
+        <li>✨ Sanctuary borders wrap around — fly through any edge to the opposite side.</li>
+        <li>🏆 Your <strong>highest score</strong> is saved per player on the leaderboard.</li>
+      </ul>
+
+      <div class="input-row">
+        <input
+          id="player-name-input"
+          type="text"
+          maxlength="24"
+          placeholder="Enter your player name..."
+          autocomplete="off"
+        />
+        <p id="start-error" class="error-text hidden"></p>
+      </div>
+
+      <div class="btn-row">
+        <button id="start-btn" class="primary-btn">Begin Flight</button>
+        <button id="open-leaderboard-btn" class="secondary-btn">🏆 Leaderboard</button>
+      </div>
+      <p class="controls-hint">Controls: Arrow Keys or WASD (Swipe / D-pad on touch)</p>
+    </div>
+  </section>
+
+  <!-- Game Over / Victory Screen -->
+  <section id="end-overlay" class="overlay hidden">
+    <div class="modal">
+      <h2 id="end-title">Flight Ended</h2>
+      <p id="end-reason" class="subtitle"></p>
+
+      <div class="stats-grid">
+        <div class="stat-box">
+          <span class="hud-label">Run Score</span>
+          <span id="end-score" class="stat-num gold">0</span>
+        </div>
+        <div class="stat-box">
+          <span class="hud-label">Your Best</span>
+          <span id="end-best" class="stat-num">0</span>
+        </div>
+        <div class="stat-box">
+          <span class="hud-label">Books</span>
+          <span id="end-books" class="stat-num">0 / 66</span>
+        </div>
+      </div>
+
+      <div class="btn-row">
+        <button id="play-again-btn" class="primary-btn">Fly Again</button>
+        <button id="end-leaderboard-btn" class="secondary-btn">🏆 Leaderboard</button>
+        <button id="change-player-btn" class="secondary-btn">Switch Player</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Email Registration & First-Time Code Verification Gate -->
+  <section id="email-overlay" class="overlay hidden">
+    <div class="modal">
+      <h2>✉️ Email Verification</h2>
+      <p class="subtitle">
+        Verify your email once to access the Leaderboard &amp; Switch Player.
+        Up to <strong>2 players</strong> are allowed per email.
+      </p>
+
+      <div class="input-row">
+        <input
+          id="email-input"
+          type="email"
+          placeholder="you@example.com"
+          autocomplete="email"
+        />
+        <div id="verify-code-row" class="verify-code-row hidden">
+          <input
+            id="verify-code-input"
+            type="text"
+            inputmode="numeric"
+            maxlength="6"
+            placeholder="Enter 6-digit code..."
+            autocomplete="one-time-code"
+          />
+        </div>
+        <p id="email-status" class="status-text hidden"></p>
+        <p id="email-error" class="error-text hidden"></p>
+      </div>
+
+      <div id="email-players-wrap" class="email-players hidden">
+        <span class="hud-label">Registered players on this email:</span>
+        <div id="email-players-list" class="btn-row"></div>
+      </div>
+
+      <div class="btn-row">
+        <button id="email-continue-btn" class="primary-btn">Send Verification Code</button>
+        <button id="email-cancel-btn" class="secondary-btn">Cancel</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Leaderboard Modal -->
+  <section id="leaderboard-overlay" class="overlay hidden">
+    <div class="modal modal-wide">
+      <h2>🏆 Celestial Leaderboard</h2>
+      <p id="leaderboard-subtitle" class="subtitle">Highest score &amp; furthest book per pilgrim (Google Sheet synced)</p>
+
+      <div class="sheet-sync-row">
+        <input
+          id="sheet-url-input"
+          type="url"
+          placeholder="Optional: Paste Google Apps Script Web App URL..."
+        />
+        <button id="save-sheet-btn" class="secondary-btn">Save URL</button>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Rank</th>
+              <th>Player</th>
+              <th>Best Books</th>
+              <th>High Score</th>
+              <th>Runs</th>
+            </tr>
+          </thead>
+          <tbody id="leaderboard-body"></tbody>
+        </table>
+      </div>
+
+      <div class="btn-row">
+        <button id="close-leaderboard-btn" class="primary-btn">Back</button>
+      </div>
+    </div>
+  </section>
+
+  <script type="module" src="./src/main.js"></script>
+</body>
+</html>
