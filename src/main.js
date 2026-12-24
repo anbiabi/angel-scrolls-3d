@@ -92,8 +92,11 @@ scene3d.setLanguage(activeLanguage);
 
 let activeEmail = getRegisteredEmail();
 let activePlayerName = getLastPlayerName() || '';
-if (activePlayerName) {
+if (activePlayerName && activePlayerName !== 'Pilgrim') {
   playerNameInput.value = activePlayerName;
+} else {
+  activePlayerName = '';
+  playerNameInput.value = '';
 }
 
 let guidedMode = false;
@@ -282,7 +285,7 @@ async function openLeaderboardModal() {
 function startGame() {
   const rawName = playerNameInput.value.trim().replace(/\s+/g, ' ');
   if (!rawName) {
-    startError.textContent = 'Please enter your player name before starting.';
+    startError.textContent = "enter a player's name";
     startError.classList.remove('hidden');
     playerNameInput.focus();
     return;
