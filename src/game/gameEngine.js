@@ -1,7 +1,7 @@
 import { BIBLE_BOOKS, MILESTONE_REWARDS } from '../data/bibleBooks.js';
 
 export const GRID_SIZE = 18;
-export const BOOK_TIMER_SECONDS = 30.0;
+export const BOOK_TIMER_SECONDS = 24.0;
 export const BASE_MOVE_INTERVAL = 0.28; // seconds per grid step (~3.6 tiles/sec)
 export const MIN_MOVE_INTERVAL = 0.19;
 

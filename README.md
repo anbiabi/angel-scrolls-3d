@@ -14,7 +14,7 @@
 
 Most of us lose hours every week to mindless scrolling on our phones. **Angel Scrolls 3D** turns those spare 3 minutes into something lasting: a light, addictive 3D Snake-inspired arcade game where you guide a radiant angel across a celestial sanctuary to gather all **66 books of the Bible in exact canonical order** — from **Genesis** to **Revelation**.
 
-Instead of passive flashcards, you steer, read ahead, beat a 30-second countdown, and build real muscle memory for the entire Scripture canon.
+Instead of passive flashcards, you steer, read ahead, beat a 24-second countdown, and build real muscle memory for the entire Scripture canon.
 
 ---
 
@@ -32,7 +32,7 @@ Instead of passive flashcards, you steer, read ahead, beat a 30-second countdown
 1. **Enter your player name** and press **Begin Flight**.
 2. **Gather the exact next book** in order (`#1 Genesis` → `#2 Exodus` → … → `#66 Revelation`).
    - Eating a book out of order ends the run immediately.
-3. **Beat the 30.0-second timer** — every correct book resets the clock to `30.0s` and awards a speed bonus.
+3. **Beat the 24.0-second timer** — every correct book resets the clock to `24.0s` and awards a speed bonus.
 4. **Fly through permeable walls** — crossing any edge wraps you smoothly to the opposite side of the sanctuary.
 5. **Climb the Leaderboard** — verify your email once with a 6-digit code to record your highest score (up to **2 players per email**).
 

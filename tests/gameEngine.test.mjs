@@ -33,7 +33,7 @@ test('BIBLE_BOOKS contains all 66 canonical books from Genesis to Revelation', (
   assert.equal(BIBLE_BOOKS[65].order, 66);
 });
 
-test('eating the right book advances order and resets the 30-second timer', () => {
+test('eating the right book advances order and resets the 24-second timer', () => {
   const engine = new AngelGameEngine({ gridSize: 18, rng: () => 0.5 });
   engine.start();
 
@@ -49,7 +49,7 @@ test('eating the right book advances order and resets the 30-second timer', () =
   assert.equal(engine.gatheredCount, 1);
   assert.equal(engine.expectedBook.name, 'Exodus');
   assert.equal(engine.timeLeft, BOOK_TIMER_SECONDS);
-  assert.equal(BOOK_TIMER_SECONDS, 30.0);
+  assert.equal(BOOK_TIMER_SECONDS, 24.0);
   assert.equal(events.some((e) => e.type === 'book_eaten'), true);
 });
 
@@ -69,13 +69,13 @@ test('eating a book in the wrong order triggers immediate game over', () => {
   assert.equal(events[0].reason, 'wrong_order');
 });
 
-test('30-second timer expiry triggers game over', () => {
+test('24-second timer expiry triggers game over', () => {
   const engine = new AngelGameEngine({ gridSize: 18, rng: () => 0.5 });
   engine.start();
   const acc = { value: 0 };
 
-  // Advance 30.05 seconds without eating
-  const events = engine.update(30.05, acc);
+  // Advance 24.05 seconds without eating
+  const events = engine.update(24.05, acc);
   assert.equal(engine.status, 'gameover');
   assert.equal(events.some((e) => e.type === 'gameover' && e.reason === 'timeout'), true);
 });

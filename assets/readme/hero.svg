@@ -46,7 +46,7 @@
       <text x="76" y="26" text-anchor="middle" fill="#ffd966" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="18" font-weight="700">66 Books</text>
 
       <rect x="166" y="0" width="156" height="40" rx="20" fill="#1d2d5c" stroke="#7dd3fc" stroke-opacity="0.5"/>
-      <text x="244" y="26" text-anchor="middle" fill="#7dd3fc" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="18" font-weight="700">30s / Book</text>
+      <text x="244" y="26" text-anchor="middle" fill="#7dd3fc" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="18" font-weight="700">24s / Book</text>
 
       <rect x="336" y="0" width="186" height="40" rx="20" fill="#1d2d5c" stroke="#b7c4e6" stroke-opacity="0.4"/>
       <text x="429" y="26" text-anchor="middle" fill="#f8f6ee" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="18" font-weight="700">5 Languages</text>
@@ -69,7 +69,7 @@
 
     <!-- Timer Bar at top of board -->
     <rect x="24" y="20" width="406" height="34" rx="17" fill="#17244d" stroke="#ffd966" stroke-opacity="0.4"/>
-    <text x="44" y="43" fill="#ffd966" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="18" font-weight="700">30.0s</text>
+    <text x="44" y="43" fill="#ffd966" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="18" font-weight="700">24.0s</text>
     <rect x="116" y="31" width="292" height="12" rx="6" fill="#25366b"/>
     <rect x="116" y="31" width="224" height="12" rx="6" fill="url(#timer-grad)"/>
 
