@@ -232,3 +232,23 @@ test('first-time email verification protocol requires valid 6-digit code and rem
     globalThis.fetch = originalFetch;
   }
 });
+
+test('pause freezes timer and movement until resume is called', () => {
+  const engine = new AngelGameEngine({ gridSize: 18, rng: () => 0.5 });
+  engine.start();
+  const acc = { value: 0 };
+  const initialHead = { ...engine.snake[0] };
+
+  engine.pause();
+  assert.equal(engine.status, 'paused');
+
+  const pausedEvents = engine.update(10.0, acc);
+  assert.equal(pausedEvents.length, 0);
+  assert.equal(engine.timeLeft, BOOK_TIMER_SECONDS);
+  assert.deepEqual(engine.snake[0], initialHead);
+
+  engine.resume();
+  assert.equal(engine.status, 'playing');
+  engine.update(0.3, acc);
+  assert.ok(engine.timeLeft < BOOK_TIMER_SECONDS);
+});

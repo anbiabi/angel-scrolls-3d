@@ -51,6 +51,8 @@ const languageSelect = document.getElementById('language-select');
 
 // Overlays
 const startOverlay = document.getElementById('start-overlay');
+const pauseOverlay = document.getElementById('pause-overlay');
+const resumeBtn = document.getElementById('resume-btn');
 const endOverlay = document.getElementById('end-overlay');
 const emailOverlay = document.getElementById('email-overlay');
 const leaderboardOverlay = document.getElementById('leaderboard-overlay');
@@ -308,6 +310,7 @@ function startGame() {
   hudPlayer.textContent = activePlayerName;
 
   startOverlay.classList.add('hidden');
+  pauseOverlay.classList.add('hidden');
   endOverlay.classList.add('hidden');
   emailOverlay.classList.add('hidden');
   leaderboardOverlay.classList.add('hidden');
@@ -316,6 +319,19 @@ function startGame() {
   lastTickSecond = null;
   engine.start();
   updateHUD();
+}
+
+function pauseGame() {
+  if (engine.status !== 'playing') return;
+  engine.pause();
+  pauseOverlay.classList.remove('hidden');
+}
+
+function resumeGame() {
+  if (engine.status !== 'paused') return;
+  pauseOverlay.classList.add('hidden');
+  lastTime = performance.now();
+  engine.resume();
 }
 
 async function handleRunFinished(isVictory) {
@@ -367,7 +383,15 @@ playerNameInput.addEventListener('keydown', (e) => {
 });
 
 playAgainBtn.addEventListener('click', startGame);
+resumeBtn.addEventListener('click', resumeGame);
 changePlayerBtn.addEventListener('click', () => requireEmailFor('switch_player'));
+
+// Auto-pause when leaving page/tab (web), window (PC), or app screen (phone)
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) pauseGame();
+});
+window.addEventListener('blur', pauseGame);
+window.addEventListener('pagehide', pauseGame);
 
 openLeaderboardBtn.addEventListener('click', () => requireEmailFor('leaderboard'));
 endLeaderboardBtn.addEventListener('click', () => requireEmailFor('leaderboard'));

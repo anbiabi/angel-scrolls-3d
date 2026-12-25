@@ -58,6 +58,18 @@ export class AngelGameEngine {
     this.status = 'playing';
   }
 
+  pause() {
+    if (this.status === 'playing') {
+      this.status = 'paused';
+    }
+  }
+
+  resume() {
+    if (this.status === 'paused') {
+      this.status = 'playing';
+    }
+  }
+
   get moveInterval() {
     // Gentle speed ramp as player gathers more books
     const progress = this.nextBookIndex / BIBLE_BOOKS.length;
