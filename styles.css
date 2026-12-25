@@ -186,6 +186,11 @@ html, body {
   display: none;
 }
 
+#pause-overlay {
+  background: rgba(8, 13, 28, 0.98);
+  backdrop-filter: blur(18px);
+}
+
 .modal {
   width: 100%;
   max-width: 460px;

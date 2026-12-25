@@ -488,19 +488,13 @@ guideToggle.addEventListener('click', () => {
 // Keyboard controls
 window.addEventListener('keydown', (e) => {
   if (engine.status === 'paused') {
-    if (e.key === 'p' || e.key === 'P' || e.key === 'Enter' || e.key === ' ') {
+    if (e.key === 'Enter' || e.key === ' ') {
       e.preventDefault();
       resumeGame();
     }
     return;
   }
   if (engine.status !== 'playing') return;
-
-  if (e.key === 'p' || e.key === 'P' || e.key === 'Escape') {
-    e.preventDefault();
-    pauseGame();
-    return;
-  }
 
   switch (e.key) {
     case 'ArrowUp':
