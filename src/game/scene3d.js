@@ -287,6 +287,13 @@ export class AngelScene3D {
     for (const [key, entry] of this.bookMeshes.entries()) {
       if (!activeKeys.has(key)) {
         this.scene.remove(entry.group);
+        entry.group.traverse((child) => {
+          if (child.geometry) child.geometry.dispose();
+          if (child.material) {
+            if (child.material.map) child.material.map.dispose();
+            child.material.dispose();
+          }
+        });
         this.bookMeshes.delete(key);
       }
     }

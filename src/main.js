@@ -48,6 +48,7 @@ const milestoneBanner = document.getElementById('milestone-banner');
 const muteBtn = document.getElementById('mute-btn');
 const guideToggle = document.getElementById('guide-toggle');
 const languageSelect = document.getElementById('language-select');
+muteBtn.textContent = audio.muted ? '🔇 Muted' : '🔊 Sound';
 
 // Overlays
 const startOverlay = document.getElementById('start-overlay');
@@ -324,6 +325,7 @@ function startGame() {
 function pauseGame() {
   if (engine.status !== 'playing') return;
   engine.pause();
+  audio.playPause(true);
   pauseOverlay.classList.remove('hidden');
 }
 
@@ -331,6 +333,7 @@ function resumeGame() {
   if (engine.status !== 'paused') return;
   pauseOverlay.classList.add('hidden');
   lastTime = performance.now();
+  audio.playPause(false);
   engine.resume();
 }
 
@@ -484,7 +487,20 @@ guideToggle.addEventListener('click', () => {
 
 // Keyboard controls
 window.addEventListener('keydown', (e) => {
+  if (engine.status === 'paused') {
+    if (e.key === 'p' || e.key === 'P' || e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      resumeGame();
+    }
+    return;
+  }
   if (engine.status !== 'playing') return;
+
+  if (e.key === 'p' || e.key === 'P' || e.key === 'Escape') {
+    e.preventDefault();
+    pauseGame();
+    return;
+  }
 
   switch (e.key) {
     case 'ArrowUp':

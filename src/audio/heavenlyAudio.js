@@ -1,3 +1,5 @@
+const MUTED_KEY = 'angel_scrolls_3d_muted_v1';
+
 /**
  * Zero-dependency Web Audio API synthesizer for heavenly harp/celesta chimes,
  * angelic milestone arpeggios, gentle timer ticks, and victory fanfare.
@@ -6,6 +8,13 @@ export class HeavenlyAudio {
   constructor() {
     this.ctx = null;
     this.muted = false;
+    try {
+      if (typeof localStorage !== 'undefined') {
+        this.muted = localStorage.getItem(MUTED_KEY) === '1';
+      }
+    } catch {
+      this.muted = false;
+    }
   }
 
   _ensureContext() {
@@ -24,11 +33,28 @@ export class HeavenlyAudio {
 
   setMuted(muted) {
     this.muted = Boolean(muted);
+    try {
+      if (typeof localStorage !== 'undefined') {
+        localStorage.setItem(MUTED_KEY, this.muted ? '1' : '0');
+      }
+    } catch {
+      // Optional preference
+    }
   }
 
   toggleMute() {
-    this.muted = !this.muted;
+    this.setMuted(!this.muted);
     return this.muted;
+  }
+
+  /**
+   * Soft chime for pause and resume transitions.
+   */
+  playPause(paused) {
+    const notes = paused ? [659.25, 523.25] : [523.25, 659.25];
+    notes.forEach((freq, idx) => {
+      this._playTone(freq, idx * 0.075, 0.24, { type: 'sine', gain: 0.06, attack: 0.008 });
+    });
   }
 
   _playTone(freq, startOffset, duration, { type = 'sine', gain = 0.14, attack = 0.015 } = {}) {

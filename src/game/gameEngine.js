@@ -16,6 +16,19 @@ function isOpposite(a, b) {
   return a.x === -b.x && a.z === -b.z;
 }
 
+function chebyshev(a, b) {
+  return Math.max(Math.abs(a.x - b.x), Math.abs(a.z - b.z));
+}
+
+function shuffle(items, rng) {
+  const result = [...items];
+  for (let i = result.length - 1; i > 0; i -= 1) {
+    const j = Math.floor(rng() * (i + 1));
+    [result[i], result[j]] = [result[j], result[i]];
+  }
+  return result;
+}
+
 /**
  * Pure game engine for Angel Scrolls 3D.
  * Manages grid movement, turn queuing, 6-second book timer,
@@ -126,11 +139,13 @@ export class AngelGameEngine {
 
     moveAccumulatorRef.value += dt;
     const interval = this.moveInterval;
+    let steps = 0;
 
-    while (moveAccumulatorRef.value >= interval && this.status === 'playing') {
+    while (moveAccumulatorRef.value >= interval && this.status === 'playing' && steps < 4) {
       moveAccumulatorRef.value -= interval;
       const stepEvents = this.step();
       events.push(...stepEvents);
+      steps += 1;
     }
 
     return events;
@@ -247,30 +262,55 @@ export class AngelGameEngine {
 
     // Prefer cells at least 3 tiles away from head so books don't spawn right in front of the angel
     const safeCells = freeCells.filter((c) => c.dist >= 3);
-    const pool = safeCells.length >= 5 ? safeCells : freeCells;
+    const pool = shuffle(safeCells.length >= 6 ? safeCells : freeCells, this.rng);
 
-    const pickCell = (candidates) => {
-      const idx = Math.floor(this.rng() * candidates.length);
-      return candidates.splice(idx, 1)[0];
-    };
-
-    const workingPool = [...pool];
-    const spawned = [];
-
-    // Spawn only the next 3 books in canonical order (or fewer near #66 Revelation)
-    const countToSpawn = Math.min(3, BIBLE_BOOKS.length - this.nextBookIndex);
-    for (let offset = 0; offset < countToSpawn; offset++) {
-      if (workingPool.length === 0) break;
-      const book = BIBLE_BOOKS[this.nextBookIndex + offset];
-      const cell = pickCell(workingPool);
-      spawned.push({
-        book,
-        x: cell.x,
-        z: cell.z,
-        isTarget: offset === 0,
-      });
+    const DECOY_COUNT = 2;
+    const chosenCells = [];
+    for (let count = 0; count < DECOY_COUNT + 1; count += 1) {
+      const cell = pool.find(
+        (candidate) =>
+          !chosenCells.some((c) => c.x === candidate.x && c.z === candidate.z) &&
+          chosenCells.every((c) => chebyshev(c, candidate) >= 2)
+      );
+      if (!cell) break;
+      chosenCells.push(cell);
     }
 
-    this.booksOnBoard = spawned;
+    if (chosenCells.length === 0) {
+      this.booksOnBoard = [];
+      return;
+    }
+
+    // Build randomized decoy list: prefer nearby canonical books + random books from the rest
+    const priority = [];
+    const seen = new Set([this.nextBookIndex]);
+    const addIndex = (idx) => {
+      if (idx < 0 || idx >= BIBLE_BOOKS.length || seen.has(idx)) return;
+      seen.add(idx);
+      priority.push(idx);
+    };
+
+    for (let offset = 1; offset <= 4; offset += 1) addIndex(this.nextBookIndex + offset);
+    for (let offset = 1; offset <= 3; offset += 1) addIndex(this.nextBookIndex - offset);
+
+    const rest = [];
+    for (let idx = 0; idx < BIBLE_BOOKS.length; idx += 1) {
+      if (!seen.has(idx)) rest.push(idx);
+    }
+    for (const idx of shuffle(rest, this.rng)) {
+      if (priority.length >= 8) break;
+      addIndex(idx);
+    }
+
+    const decoyIndices = shuffle(priority, this.rng).slice(0, DECOY_COUNT);
+    const pickupIndices = [this.nextBookIndex, ...decoyIndices].slice(0, chosenCells.length);
+    const spawned = pickupIndices.map((idx, pos) => ({
+      book: BIBLE_BOOKS[idx],
+      x: chosenCells[pos].x,
+      z: chosenCells[pos].z,
+      isTarget: idx === this.nextBookIndex,
+    }));
+
+    this.booksOnBoard = shuffle(spawned, this.rng);
   }
 }

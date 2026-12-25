@@ -97,23 +97,33 @@ test('walls are permeable and wrap the angel to the opposite side', () => {
   assert.equal(events.length, 0);
 });
 
-test('only the next 3 books in order are spawned on the board', () => {
-  const engine = new AngelGameEngine({ gridSize: 18, rng: () => 0.5 });
+test('board spawns target book plus 2 unique randomized decoys spaced apart', () => {
+  const engine = new AngelGameEngine({ gridSize: 18, rng: () => 0.37 });
   engine.start();
 
   assert.equal(engine.booksOnBoard.length, 3);
-  assert.deepEqual(
-    engine.booksOnBoard.map((b) => b.book.name),
-    ['Genesis', 'Exodus', 'Leviticus']
-  );
+  const orders = engine.booksOnBoard.map((b) => b.book.order);
+  // Target book (#1 Genesis) must be present and all 3 must be distinct
+  assert.equal(orders.includes(1), true);
+  assert.equal(new Set(orders).size, 3);
+  assert.equal(engine.booksOnBoard.filter((b) => b.isTarget).length, 1);
 
-  // Near the end (#65 Jude), only 2 remain (Jude, Revelation)
-  engine.nextBookIndex = 64;
+  // Every pair of books must be separated by at least 2 tiles (Chebyshev distance)
+  for (let i = 0; i < engine.booksOnBoard.length; i += 1) {
+    for (let j = i + 1; j < engine.booksOnBoard.length; j += 1) {
+      const a = engine.booksOnBoard[i];
+      const b = engine.booksOnBoard[j];
+      const dist = Math.max(Math.abs(a.x - b.x), Math.abs(a.z - b.z));
+      assert.ok(dist >= 2, `Expected books to be spaced >= 2 apart, got ${dist}`);
+    }
+  }
+
+  // Near #66 Revelation, still spawns 3 books containing Revelation + 2 decoys
+  engine.nextBookIndex = 65;
   engine.spawnBooks();
-  assert.deepEqual(
-    engine.booksOnBoard.map((b) => b.book.name),
-    ['Jude', 'Revelation']
-  );
+  assert.equal(engine.booksOnBoard.length, 3);
+  assert.equal(engine.booksOnBoard.some((b) => b.book.name === 'Revelation' && b.isTarget), true);
+  assert.equal(new Set(engine.booksOnBoard.map((b) => b.book.order)).size, 3);
 });
 
 test('gathering #66 Revelation triggers victory', () => {
